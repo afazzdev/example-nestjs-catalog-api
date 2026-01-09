@@ -1,98 +1,320 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Catalog API - NestJS Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A robust and scalable RESTful API for managing an item catalog with categories, built with NestJS, TypeORM, and SQLite.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## 📋 Table of Contents
 
-## Description
+- [Overview](#overview)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Installation](#installation)
+  - [Environment Variables](#environment-variables)
+  - [Running the Application](#running-the-application)
+- [API Documentation](#api-documentation)
+- [Database Schema](#database-schema)
+- [Testing](#testing)
+- [Docker Deployment](#docker-deployment)
+- [Available Scripts](#available-scripts)
+- [Business Rules](#business-rules)
+- [Contributing](#contributing)
+- [License](#license)
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## 🎯 Overview
 
-## Project setup
+This is a comprehensive backend API for managing a simple catalog system with items and categories. The project demonstrates best practices in NestJS development, including proper validation, business logic implementation, comprehensive testing, and containerization.
 
-```bash
-$ npm install
+## ✨ Features
+
+- **CRUD Operations** for Items and Categories
+- **Automatic Swagger/OpenAPI Documentation** at `/api`
+- **Strict Input Validation** using `class-validator`
+- **Business Rule Enforcement**:
+  - Duplicate detection for unique titles and names
+  - Default filtering for available items
+  - Minimum price validation (≥ 0)
+- **Comprehensive Testing**:
+  - Unit tests for services and controllers
+  - E2E tests for API endpoints
+  - Code coverage reporting
+- **Database Management** with TypeORM and SQLite
+- **Docker Support** with multi-stage builds
+- **Global API Prefix** (`/api/*`)
+- **Error Handling** with proper HTTP status codes
+
+## 🛠 Tech Stack
+
+- **Framework**: [NestJS](https://nestjs.com/) v11
+- **Language**: TypeScript
+- **Database**: SQLite with [TypeORM](https://typeorm.io/) v0.3
+- **Validation**: class-validator & class-transformer
+- **Documentation**: Swagger/OpenAPI
+- **Testing**: Jest & Supertest
+- **Containerization**: Docker & Docker Compose
+- **Code Quality**: ESLint & Prettier
+
+## 📁 Project Structure
+
+```
+BinarNestJS/
+├── src/
+│   ├── app.module.ts              # Root application module
+│   ├── main.ts                    # Application entry point with Swagger setup
+│   ├── category/
+│   │   ├── entities/
+│   │   │   └── category.entity.ts # Category entity with timestamps
+│   │   ├── dto/
+│   │   │   ├── create-category.dto.ts
+│   │   │   └── update-category.dto.ts
+│   │   ├── category.service.ts
+│   │   ├── category.controller.ts
+│   │   ├── category.module.ts
+│   │   ├── category.service.spec.ts
+│   │   └── category.controller.spec.ts
+│   └── item/
+│       ├── entities/
+│       │   └── item.entity.ts     # Item entity with relations
+│       ├── dto/
+│       │   ├── create-item.dto.ts
+│       │   └── update-item.dto.ts
+│       ├── item.service.ts
+│       ├── item.controller.ts
+│       ├── item.module.ts
+│       ├── item.service.spec.ts
+│       └── item.controller.spec.ts
+├── test/                          # E2E tests
+├── Dockerfile                     # Multi-stage Docker build
+├── docker-compose.yml
+└── catalog.db                     # SQLite database file
+
 ```
 
-## Compile and run the project
+## 🚀 Getting Started
 
-```bash
-# development
-$ npm run start
+### Prerequisites
 
-# watch mode
-$ npm run start:dev
+- **Node.js** >= 18.x
+- **npm** >= 9.x
+- **Docker** (optional, for containerized deployment)
 
-# production mode
-$ npm run start:prod
+### Installation
+
+1. **Clone the repository**:
+   ```bash
+   git clone <repository-url>
+   cd BinarNestJS
+   ```
+
+2. **Install dependencies**:
+   ```bash
+   npm install
+   ```
+
+### Environment Variables
+
+Create a `.env` file in the root directory:
+
+```env
+NODE_ENV=development
+PORT=3000
 ```
 
-## Run tests
+See [.env.example](.env.example) for reference.
 
+### Running the Application
+
+#### Development Mode (with watch)
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm run start:dev
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
+#### Production Mode
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+npm run build
+npm run start:prod
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+#### Debug Mode
+```bash
+npm run start:debug
+```
 
-## Resources
+The API will be available at:
+- **API Endpoints**: `http://localhost:3000/api`
+- **Swagger UI**: `http://localhost:3000/api` (interactive API documentation)
 
-Check out a few resources that may come in handy when working with NestJS:
+## 📚 API Documentation
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+Once the application is running, visit `http://localhost:3000/api` to access the interactive Swagger documentation.
 
-## Support
+### API Endpoints
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+#### Categories
 
-## Stay in touch
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/category` | Get all categories |
+| GET | `/api/category/:id` | Get category by ID |
+| POST | `/api/category` | Create new category |
+| PATCH | `/api/category/:id` | Update category |
+| DELETE | `/api/category/:id` | Delete category |
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+#### Items
 
-## License
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/item` | Get all items (available by default) |
+| GET | `/api/item/:id` | Get item by ID |
+| POST | `/api/item` | Create new item |
+| PATCH | `/api/item/:id` | Update item |
+| DELETE | `/api/item/:id` | Delete item |
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+### Example Requests
+
+#### Create a Category
+```bash
+curl -X POST http://localhost:3000/api/category \
+  -H "Content-Type: application/json" \
+  -d '{"name": "Electronics"}'
+```
+
+#### Create an Item
+```bash
+curl -X POST http://localhost:3000/api/item \
+  -H "Content-Type: application/json" \
+  -d '{
+    "title": "Laptop",
+    "category": "ELECTRONICS",
+    "price": 999.99,
+    "isAvailable": true
+  }'
+```
+
+#### Get All Available Items
+```bash
+curl http://localhost:3000/api/item
+```
+
+## 🗄 Database Schema
+
+### Category Entity
+
+| Field | Type | Constraints |
+|-------|------|-------------|
+| id | number | Primary Key, Auto-increment |
+| name | string | Unique, Not Null |
+| createdAt | Date | Auto-generated |
+| updatedAt | Date | Auto-updated |
+| items | Item[] | One-to-Many relationship |
+
+### Item Entity
+
+| Field | Type | Constraints |
+|-------|------|-------------|
+| id | number | Primary Key, Auto-increment |
+| title | string | Unique, Not Null |
+| categoryId | number | Foreign Key |
+| price | number | Min: 0 |
+| isAvailable | boolean | Default: true |
+| category | Category | Many-to-One relationship |
+
+## 🧪 Testing
+
+### Run Unit Tests
+```bash
+npm run test
+```
+
+### Run E2E Tests
+```bash
+npm run test:e2e
+```
+
+### Run Tests with Coverage
+```bash
+npm run test:cov
+```
+
+### Watch Mode (for TDD)
+```bash
+npm run test:watch
+```
+
+Coverage reports will be generated in the `./coverage` directory.
+
+## 🐳 Docker Deployment
+
+### Build and Run with Docker Compose
+```bash
+docker-compose up -d
+```
+
+### Build Docker Image Manually
+```bash
+docker build -t catalog-api .
+```
+
+### Run Docker Container
+```bash
+docker run -p 3000:3000 catalog-api
+```
+
+The Docker setup uses a **multi-stage build** to optimize the final image size:
+- **Builder stage**: Compiles TypeScript to JavaScript
+- **Production stage**: Runs only the compiled code with production dependencies
+
+## 📜 Available Scripts
+
+| Script | Description |
+|--------|-------------|
+| `npm run build` | Build the application |
+| `npm run start` | Start the application |
+| `npm run start:dev` | Start in watch mode |
+| `npm run start:debug` | Start in debug mode |
+| `npm run start:prod` | Start production build |
+| `npm run format` | Format code with Prettier |
+| `npm run lint` | Lint and fix code with ESLint |
+| `npm run test` | Run unit tests |
+| `npm run test:watch` | Run tests in watch mode |
+| `npm run test:cov` | Run tests with coverage |
+| `npm run test:e2e` | Run end-to-end tests |
+
+## 📝 Business Rules
+
+1. **Unique Constraints**:
+   - Category names must be unique
+   - Item titles must be unique
+
+2. **Validation Rules**:
+   - All required fields must be provided
+   - Price must be >= 0
+   - Category must be a valid enum value (ELECTRONICS, CLOTHING, FOOD)
+
+3. **Default Behavior**:
+   - New items have `isAvailable` set to `true` by default
+   - GET `/api/item` returns only available items by default
+
+4. **Request Validation**:
+   - `whitelist: true` - strips non-whitelisted properties
+   - `forbidNonWhitelisted: true` - throws error for unknown properties
+   - `transform: true` - automatically transforms payloads to DTO instances
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is unlicensed and available for educational purposes.
+
+---
+
+**Built with ❤️ using NestJS**
+
+For more information about NestJS, visit the [official documentation](https://docs.nestjs.com).
