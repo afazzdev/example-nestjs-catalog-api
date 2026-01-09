@@ -2,7 +2,7 @@ import { Controller, Get, Post, Body, Patch, Param, Delete, Query, ParseIntPipe 
 import { ItemService } from './item.service';
 import { CreateItemDto } from './dto/create-item.dto';
 import { UpdateItemDto } from './dto/update-item.dto';
-import { ApiConflictResponse, ApiCreatedResponse, ApiNotFoundResponse, ApiOkResponse, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiBadRequestResponse, ApiConflictResponse, ApiCreatedResponse, ApiNotFoundResponse, ApiOkResponse, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { Item } from './entities/item.entity';
 
 @ApiTags('Item')
@@ -13,6 +13,7 @@ export class ItemController {
   @Post()
   @ApiCreatedResponse({ type: Item, description: 'Item created' })
   @ApiConflictResponse({ type: Item, description: 'Item already exists' })
+  @ApiBadRequestResponse({ type: Item, description: 'Bad request' })
   create(@Body() createItemDto: CreateItemDto) {
     return this.itemService.create(createItemDto);
   }
@@ -38,6 +39,7 @@ export class ItemController {
   @ApiOkResponse({ type: Item, description: 'Item updated' })
   @ApiNotFoundResponse({ type: Item, description: 'Item not found' })
   @ApiConflictResponse({ type: Item, description: 'Item already exists' })
+  @ApiBadRequestResponse({ type: Item, description: 'Bad request' })
   update(@Param('id', ParseIntPipe) id: number, @Body() updateItemDto: UpdateItemDto) {
     return this.itemService.update(id, updateItemDto);
   }
